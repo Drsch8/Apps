@@ -1,5 +1,5 @@
 // Keeps the hub page available offline. The apps themselves always load from the network.
-const CACHE = 'apps-v2';
+const CACHE = 'apps-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/hub.svg',
   'icons/apps/darts.svg', 'icons/apps/zeitkonto.svg', 'icons/apps/tagebuch.svg',
   'icons/apps/gymbook.svg', 'icons/apps/doppelkopf.svg', 'icons/apps/foto.svg'];

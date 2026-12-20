@@ -29,6 +29,8 @@
   .app img { width:64px; height:64px; border-radius:15px; box-shadow:0 2px 10px rgba(0,0,0,.35); }
   .app b { font-size:17px; }
   .app span { color:var(--dim); font-size:14px; }
+  .today { font-style:normal; font-size:13px; color:#fff; background:rgba(232,64,47,.18); border-left:3px solid #e8402f; padding:4px 8px; border-radius:6px; }
+  .today:empty { display:none; }
   .app small { color:#6f7886; font-size:12px; margin-top:auto; overflow-wrap:anywhere; }
   h2 { font-size:22px; margin:0 0 12px; }
   .tabs { display:flex; gap:6px; margin-bottom:14px; }
@@ -48,12 +50,12 @@
   <p class="sub">Alle meine Web-Apps an einem Ort. Tippen zum Öffnen.</p>
 
   <ul class="grid">
-    <li><a class="app" href="https://dart01.vercel.app/"><img src="icons/apps/darts.svg" alt=""><b>Darts</b><span>Scorer für 501 und Cricket, mit Statistik und WM-Ergebnissen.</span><small>dart01.vercel.app</small></a></li>
-    <li><a class="app" href="https://arbeitszeit-alpha.vercel.app/"><img src="icons/apps/zeitkonto.svg" alt=""><b>Zeitkonto</b><span>Arbeitszeit erfassen, Überstunden und Wochen im Blick.</span><small>arbeitszeit-alpha.vercel.app</small></a></li>
+    <li><a class="app" href="https://dart01.vercel.app/"><img src="icons/apps/darts.svg" alt=""><b>Darts</b><span>501, Cricket, Trainingsspiele, Spielerprofile und WM live.</span><em class="today" data-live="https://dart01.vercel.app/api/live"></em><small>dart01.vercel.app</small></a></li>
+    <li><a class="app" href="https://arbeitszeit-alpha.vercel.app/"><img src="icons/apps/zeitkonto.svg" alt=""><b>Zeitkonto</b><span>Arbeitszeit mit PIN-Schutz, Ein-Tipp-Stempel-Widget und Überstunden.</span><small>arbeitszeit-alpha.vercel.app</small></a></li>
     <li><a class="app" href="https://tagebuch-one.vercel.app/"><img src="icons/apps/tagebuch.svg" alt=""><b>Tagebuch</b><span>Tägliche Einträge schreiben und zurückblättern.</span><small>tagebuch-one.vercel.app</small></a></li>
     <li><a class="app" href="https://gymbook-murex.vercel.app/"><img src="icons/apps/gymbook.svg" alt=""><b>GymBook</b><span>Trainingstagebuch für Übungen, Sätze und Gewichte.</span><small>gymbook-murex.vercel.app</small></a></li>
-    <li><a class="app" href="https://counter-olive-three.vercel.app/"><img src="icons/apps/doppelkopf.svg" alt=""><b>Doppelkopf</b><span>Punktezähler für die Doppelkopf-Runde.</span><small>counter-olive-three.vercel.app</small></a></li>
-    <li><a class="app" href="https://foto-teal.vercel.app/"><img src="icons/apps/foto.svg" alt=""><b>Foto</b><span>Foto-Portfolio mit Galerie und Vollbildansicht.</span><small>foto-teal.vercel.app</small></a></li>
+    <li><a class="app" href="https://counter-olive-three.vercel.app/"><img src="icons/apps/doppelkopf.svg" alt=""><b>Doppelkopf</b><span>Punktezähler mit Live-Tisch: alle sehen den Stand auf dem eigenen Handy.</span><small>counter-olive-three.vercel.app</small></a></li>
+    <li><a class="app" href="https://foto-teal.vercel.app/"><img src="icons/apps/foto.svg" alt=""><b>Foto</b><span>Portfolio mit Alben, Kamera-Details und privaten Links.</span><small>foto-teal.vercel.app</small></a></li>
   </ul>
 
   <section class="install-hint">
@@ -90,6 +92,13 @@
   }));
   if (/android/i.test(navigator.userAgent)) document.getElementById('t-and').click();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  // Live lines from apps that publish one (only public data, e.g. the darts World Championship).
+  document.querySelectorAll('[data-live]').forEach(async el => {
+    try {
+      const j = await fetch(el.dataset.live).then(r => r.json());
+      if (j.line) el.textContent = j.line;
+    } catch {}
+  });
 </script>
 </body>
 </html>
