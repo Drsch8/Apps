@@ -70,9 +70,7 @@
   <div class="box">
     <ul>
       <li><b>Hub online stellen:</b> In Vercel <em>Add New → Project</em> und <code>Drsch8/Apps</code> importieren. Dann sind Übersicht und diese Seite unter <code>apps-….vercel.app</code> erreichbar.</li>
-      <li><b>Merge:</b> Alle neuen Funktionen liegen auf <code>claude/apps-upgrade</code> und sind noch nicht live.</li>
-      <li><b>Zeitkonto:</b> Gleich nach dem Merge öffnen und die PIN festlegen, oder vorher <code>APP_PIN</code> in Vercel setzen.</li>
-      <li><b>Doppelkopf:</b> Der Live-Tisch läuft über Zeitkonto (<code>/api/dk</code>). Erst Zeitkonto deployen, dann Doppelkopf.</li>
+      <li><b>Zeitkonto:</b> PIN festlegen, falls noch nicht geschehen (wer zuerst öffnet, legt sie fest).</li>
       <li><b>Foto:</b> Neon-Datenbank, Blob-Speicher und <code>ADMIN_PASSWORD</code> in Vercel verbinden.</li>
       <li><b>Darts:</b> Supabase-Variablen in Vercel eintragen, dann zeigt die Karriere-Statistik auch online Daten.</li>
       <li><b>Alte Branches löschen:</b> <code>claude/worlds-results</code> (dart01), <code>claude/strukturen</code> (arbeitszeit, tagebuch).</li>
@@ -101,13 +99,13 @@ const APPS = [
   { name:'Darts', icon:'darts', repo:'dart01', project:'dart01', url:'https://dart01.vercel.app/', public:true,
     stack:['Next 15', 'React 19', 'Tailwind 3', 'zustand', 'Supabase'], note:'Supabase-Variablen fehlen in Vercel: Karriere-Statistik online leer.' },
   { name:'Zeitkonto', icon:'zeitkonto', repo:'arbeitszeit', project:'arbeitszeit', url:'https://arbeitszeit-alpha.vercel.app/', public:false,
-    stack:['Next 16.2', 'React 19', 'Tailwind 4', 'Upstash Redis'], note:'PIN nach dem Merge sofort setzen. Stellt auch /api/dk für Doppelkopf bereit.' },
+    stack:['Next 16.2', 'React 19', 'Tailwind 4', 'Upstash Redis'], note:'Stellt auch /api/dk für den Doppelkopf-Live-Tisch bereit.' },
   { name:'Tagebuch', icon:'tagebuch', repo:'tagebuch', project:'tagebuch', url:'https://tagebuch-one.vercel.app/', public:false,
     stack:['Next 16.2', 'React 19', 'Tailwind 4', 'zustand', 'Supabase Auth'] },
   { name:'GymBook', icon:'gymbook', repo:'gymbook', project:'gymbook', url:'https://gymbook-murex.vercel.app/', public:true,
     stack:['Vite 5', 'React 18', 'Tailwind 3', 'Firebase', 'Dexie', 'PWA'] },
   { name:'Doppelkopf', icon:'doppelkopf', repo:'counter', project:'counter', url:'https://counter-olive-three.vercel.app/', public:true,
-    stack:['Vite 6', 'React 18', 'PWA', 'Sync über Zeitkonto'], note:'Live-Tisch braucht das Zeitkonto-Deployment.' },
+    stack:['Vite 6', 'React 18', 'PWA', 'Sync über Zeitkonto'], },
   { name:'Foto', icon:'foto', repo:'foto', project:'foto', url:'https://foto-teal.vercel.app/', public:false,
     stack:['Next 16.5', 'React 19', 'Tailwind 4', 'Neon Postgres', 'Vercel Blob'], note:'Neon, Blob und ADMIN_PASSWORD in Vercel fehlen.' },
   { name:'Apps (Hub)', icon:'../hub', repo:'Apps', project:'apps', url:'./', public:true, stack:['HTML', 'Service Worker'] },
