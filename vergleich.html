@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vergleich · Apps</title>
+<meta name="theme-color" content="#12161d">
+<link rel="icon" href="icons/hub.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root { --bg:#12161d; --card:#181c23; --line:#2a303a; --ink:#f2f4f7; --dim:#a7afbc; --mute:#6f7886; --blue:#2f6fe8; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 96px); }
+  main { max-width:1280px; margin:0 auto; }
+  header { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+  h1 { font-size:34px; margin:0 0 4px; letter-spacing:-.02em; }
+  .sub { color:var(--dim); margin:0; max-width:620px; }
+  .back { padding:8px 14px; border-radius:12px; border:1px solid var(--line); color:var(--ink); font-size:14px; font-weight:600; text-decoration:none; }
+  .controls { position:sticky; top:0; z-index:5; background:rgba(18,22,29,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+              margin:0 -20px 22px; padding:10px 20px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; }
+  .seg { display:inline-flex; background:#0d1015; border:1px solid var(--line); border-radius:12px; padding:3px; gap:2px; }
+  .seg button { border:0; background:transparent; color:var(--dim); font:inherit; font-size:14px; font-weight:600; padding:7px 12px; border-radius:9px; cursor:pointer; display:flex; align-items:center; gap:7px; }
+  .seg button img { width:20px; height:20px; border-radius:5px; }
+  .seg button[aria-pressed="true"] { background:var(--blue); color:#fff; }
+  .lbl { color:var(--mute); font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin-right:-8px; }
+  .intro { color:var(--dim); font-size:14px; margin:-6px 0 18px; }
+  .grid { display:grid; gap:18px; grid-template-columns:repeat(auto-fill, minmax(var(--min, 220px), 1fr)); list-style:none; padding:0; margin:0; }
+  .grid.view-d { --min:420px; } .grid.view-b { --min:560px; }
+  @media (max-width:600px) { .grid.view-d, .grid.view-b { --min:100%; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:12px; display:flex; flex-direction:column; gap:10px; transition:border-color .15s; }
+  .card.sel { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue); }
+  .shots { display:flex; gap:10px; align-items:flex-start; }
+  .shot { display:block; padding:0; border:0; background:none; cursor:zoom-in; border-radius:14px; overflow:hidden; box-shadow:0 2px 14px rgba(0,0,0,.4); }
+  .shot img { display:block; width:100%; height:auto; }
+  .shot.m { aspect-ratio:390/844; flex:0 0 auto; width:100%; border-radius:22px; border:3px solid #0b0d11; }
+  .shot.d { aspect-ratio:1440/900; width:100%; border-top:14px solid #262c36; border-radius:10px; }
+  .view-b .shot.m { width:30%; } .view-b .shot.d { flex:1; }
+  .meta { display:flex; gap:10px; align-items:flex-start; justify-content:space-between; }
+  .meta b { font-size:16px; display:block; } .meta span { color:var(--dim); font-size:13px; }
+  .meta .tag { font-size:11px; font-weight:700; color:#0b0d11; background:#f2c230; border-radius:6px; padding:1px 6px; margin-left:6px; vertical-align:2px; }
+  .acts { display:flex; gap:6px; flex-shrink:0; }
+  .acts a, .acts label { font-size:13px; font-weight:600; color:var(--ink); text-decoration:none; border:1px solid var(--line); border-radius:9px; padding:5px 9px; cursor:pointer; white-space:nowrap; user-select:none; }
+  .acts label:has(input:checked) { background:var(--blue); border-color:var(--blue); }
+  .acts input { display:none; }
+  .bar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 16px); z-index:20; background:#0b0d11; border:1px solid var(--line);
+         border-radius:16px; padding:8px 8px 8px 16px; display:flex; gap:12px; align-items:center; box-shadow:0 8px 30px rgba(0,0,0,.5); font-size:14px; }
+  .bar[hidden] { display:none; }
+  .bar button { font:inherit; font-weight:700; border:0; border-radius:11px; padding:9px 14px; cursor:pointer; background:var(--blue); color:#fff; }
+  .bar button.ghost { background:transparent; color:var(--dim); padding:9px 8px; }
+  dialog { border:0; padding:0; background:#0b0d11; color:var(--ink); width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; }
+  dialog::backdrop { background:rgba(0,0,0,.7); }
+  .dhead { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:calc(env(safe-area-inset-top) + 12px) 16px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .dhead b { font-size:17px; }
+  .close { font:inherit; font-weight:700; border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:11px; padding:8px 14px; cursor:pointer; }
+  .cmp { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(min(86vw, var(--w)), 1fr); gap:16px; overflow-x:auto; padding:16px; height:calc(100dvh - 64px); align-items:start;
+         scroll-snap-type:x mandatory; }
+  .cmp > div { scroll-snap-align:start; display:flex; flex-direction:column; gap:8px; }
+  .cmp .cap { font-weight:700; } .cmp .cap span { color:var(--dim); font-weight:400; font-size:13px; margin-left:6px; }
+  .cmp img { width:100%; border-radius:12px; display:block; }
+  .cmp.view-m { grid-auto-columns:max-content; } .cmp.view-m img { height:min(calc(100dvh - 140px), calc(84vw * 844 / 390)); width:auto; border-radius:20px; border:3px solid #22262e; }
+  .cmp.view-d { --w:520px; } .cmp.view-b { --w:640px; }
+  .pair { display:flex; gap:10px; align-items:flex-start; } .pair img.pm { width:26%; min-width:0; flex:0 0 26%; } .pair img.pd { flex:1 1 0; width:0; min-width:0; }
+  @media (max-width:600px) { .lbl { display:none; } .controls { gap:8px; } .seg button { padding:6px 10px; font-size:13px; } .seg button img { width:16px; height:16px; } h1 { font-size:30px; } }
+  footer { color:var(--mute); font-size:13px; margin-top:30px; } footer a { color:#7aa6ff; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Vergleich</h1>
+      <p class="sub">Die Stile und Aufbauten der Apps nebeneinander, als Handy und als Desktop. Bis zu vier zum direkten Vergleich auswählen.</p>
+    </div>
+    <a class="back" href="./">← Apps</a>
+  </header>
+
+  <div class="controls">
+    <span class="lbl">App</span><div class="seg" id="app"></div>
+    <span class="lbl">Art</span><div class="seg" id="kind"></div>
+    <span class="lbl">Ansicht</span>
+    <div class="seg" id="view">
+      <button data-v="m">Handy</button><button data-v="d">Desktop</button><button data-v="b">Beide</button>
+    </div>
+  </div>
+
+  <p class="intro" id="intro"></p>
+  <ul class="grid" id="grid"></ul>
+
+  <footer>Screenshots mit Beispieldaten, Stand 20.12.2026. „Öffnen“ startet die echte App (Anmeldung nötig). Icons: <a href="icon-sets-2.html">Icon-Sets</a> · <a href="dev.html">Dev</a></footer>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <span id="barText"></span>
+  <button class="ghost" id="clear">Leeren</button>
+  <button id="compare">Nebeneinander</button>
+</div>
+
+<dialog id="dlg">
+  <div class="dhead">
+    <b id="dTitle"></b>
+    <div class="seg" id="dview"><button data-v="m">Handy</button><button data-v="d">Desktop</button><button data-v="b">Beide</button></div>
+    <button class="close" id="dclose">Schließen</button>
+  </div>
+  <div class="cmp" id="cmp"></div>
+</dialog>
+
+<script>
+const TB = 'https://tagebuch-one.vercel.app', AZ = 'https://arbeitszeit-alpha.vercel.app';
+const DATA = {
+  tagebuch: { name: 'Tagebuch', icon: 'icons/apps/tagebuch.svg', kinds: {
+    stil: { name: 'Stile', intro: 'Sechs Stile für dieselbe App, hier alle an der Cockpit-Ansicht mit Beispieldaten gezeigt. Umschalten in der App unter Stile.', items: [
+      ['papier', 'Papier', 'Das Original', true], ['terminal', 'Terminal', 'Phosphor & Monospace'], ['plakat', 'Plakat', 'Neo-Brutalismus'],
+      ['gewaechshaus', 'Gewächshaus', 'Botanisch & weich'], ['bonbon', 'Bonbon', 'Rund & verspielt'], ['salon', 'Nachtsalon', 'Art déco in Gold'],
+    ].map(([id, n, t, cur]) => ({ id, n, t, cur, img: `vergleich/tagebuch/stil-${id}`, url: `${TB}/stile` })) },
+    struktur: { name: 'Aufbauten', intro: 'Fünf andere Aufbauten des Tagebuchs: eigene Navigation, eigener Weg zum Schreiben. Alle im Stil Papier.', items: [
+      ['gespraech', 'Gespräch', 'Das Tagebuch als Chat mit dir selbst'], ['lebenslinie', 'Lebenslinie', 'Ein einziger Zeitstrahl über alles'],
+      ['momente', 'Momente', 'Vollbild-Geschichten zum Durchtippen'], ['cockpit', 'Cockpit', 'Dein Tagebuch als Dashboard'],
+      ['buch', 'Buch', 'Blättern wie in einem echten Tagebuch'],
+    ].map(([id, n, t]) => ({ id, n, t, img: `vergleich/tagebuch/struktur-${id}`, url: `${TB}/struktur/${id}?demo` })) },
+  } },
+  zeitkonto: { name: 'Zeitkonto', icon: 'icons/apps/zeitkonto.svg', kinds: {
+    struktur: { name: 'Aufbauten', intro: 'Die heutige Erfassung und fünf andere Aufbauten. Alle rechnen mit denselben Einträgen und Verträgen.', items: [
+      ['original', 'Erfassung', 'Der heutige Aufbau', true, '/'], ['stempelkarte', 'Stempelkarte', 'Eine Stechuhr und eine Karte pro Woche'],
+      ['kontoauszug', 'Kontoauszug', 'Überstunden wie ein Girokonto'], ['wochenraster', 'Wochenraster', 'Die Woche als Kalender, Stunden als Blöcke'],
+      ['befehlszeile', 'Befehlszeile', 'Alles per Tastatur, wie ein Terminal'], ['jahresbild', 'Jahresbild', 'Das ganze Jahr auf einen Blick'],
+    ].map(([id, n, t, cur, path]) => ({ id, n, t, cur, img: id === 'original' ? 'vergleich/zeitkonto/original' : `vergleich/zeitkonto/struktur-${id}`, url: AZ + (path || `/struktur/${id}?demo`) })) },
+  } },
+};
+
+const st = Object.assign({ app: 'tagebuch', kind: 'stil', view: matchMedia('(max-width:600px)').matches ? 'm' : 'b' }, JSON.parse(localStorage.getItem('vergleich') || '{}'));
+let picked = [];
+const $ = (s) => document.querySelector(s);
+const save = () => localStorage.setItem('vergleich', JSON.stringify({ app: st.app, kind: st.kind, view: st.view }));
+const items = () => DATA[st.app].kinds[st.kind].items;
+
+function shots(it, view, cls = '') {
+  const m = `<button class="shot m" data-open="${it.id}"><img loading="lazy" src="${it.img}-m.jpg" alt="${it.n}, Handy"></button>`;
+  const d = `<button class="shot d" data-open="${it.id}"><img loading="lazy" src="${it.img}-d.jpg" alt="${it.n}, Desktop"></button>`;
+  return `<div class="shots">${view === 'm' ? m : view === 'd' ? d : m + d}</div>`;
+}
+
+function render() {
+  if (!DATA[st.app]) st.app = 'tagebuch';
+  if (!DATA[st.app].kinds[st.kind]) st.kind = Object.keys(DATA[st.app].kinds)[0];
+  $('#app').innerHTML = Object.entries(DATA).map(([k, a]) => `<button data-a="${k}" aria-pressed="${k === st.app}"><img src="${a.icon}" alt="">${a.name}</button>`).join('');
+  $('#kind').innerHTML = Object.entries(DATA[st.app].kinds).map(([k, v]) => `<button data-k="${k}" aria-pressed="${k === st.kind}">${v.name}</button>`).join('');
+  document.querySelectorAll('#view button, #dview button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === st.view));
+  $('#intro').textContent = DATA[st.app].kinds[st.kind].intro;
+  const g = $('#grid'); g.className = 'grid view-' + st.view;
+  g.innerHTML = items().map((it) => `<li class="card${picked.includes(it.id) ? ' sel' : ''}">
+    ${shots(it, st.view)}
+    <div class="meta"><div><b>${it.n}${it.cur ? '<span class="tag">aktuell</span>' : ''}</b><span>${it.t}</span></div>
+      <div class="acts"><label><input type="checkbox" data-pick="${it.id}" ${picked.includes(it.id) ? 'checked' : ''}>Vergleichen</label><a href="${it.url}">Öffnen</a></div></div>
+  </li>`).join('');
+  $('#bar').hidden = !picked.length;
+  $('#barText').textContent = picked.length === 1 ? '1 ausgewählt, noch eine wählen' : `${picked.length} ausgewählt`;
+  $('#compare').disabled = picked.length < 2;
+  $('#compare').style.opacity = picked.length < 2 ? .5 : 1;
+  save();
+}
+
+function openCompare(ids) {
+  const list = items().filter((it) => ids.includes(it.id));
+  $('#dTitle').textContent = `${DATA[st.app].name} · ${list.map((i) => i.n).join(' / ')}`;
+  const c = $('#cmp'); c.className = 'cmp view-' + st.view; c.dataset.ids = ids.join(',');
+  c.innerHTML = list.map((it) => `<div><div class="cap">${it.n}<span>${it.t}</span></div>${
+    st.view === 'm' ? `<img src="${it.img}-m.jpg" alt="">` : st.view === 'd' ? `<img src="${it.img}-d.jpg" alt="">`
+    : `<div class="pair"><img class="pm" src="${it.img}-m.jpg" alt=""><img class="pd" src="${it.img}-d.jpg" alt=""></div>`}</div>`).join('');
+  if (!$('#dlg').open) $('#dlg').showModal();
+  c.scrollLeft = 0;
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button, input');
+  if (!t) return;
+  if (t.dataset.a) { st.app = t.dataset.a; picked = []; render(); }
+  else if (t.dataset.k) { st.kind = t.dataset.k; picked = []; render(); }
+  else if (t.dataset.v) { st.view = t.dataset.v; render(); if ($('#dlg').open) openCompare($('#cmp').dataset.ids.split(',')); }
+  else if (t.dataset.open) openCompare(picked.length > 1 && picked.includes(t.dataset.open) ? picked : [t.dataset.open]);
+  else if (t.dataset.pick) {
+    const id = t.dataset.pick;
+    picked = t.checked ? [...picked, id].slice(-4) : picked.filter((x) => x !== id);
+    render();
+  }
+  else if (t.id === 'clear') { picked = []; render(); }
+  else if (t.id === 'compare' && picked.length > 1) openCompare(picked);
+  else if (t.id === 'dclose') $('#dlg').close();
+});
+render();
+</script>
+</body>
+</html>
